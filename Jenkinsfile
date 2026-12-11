@@ -9,7 +9,7 @@ pipeline {
     stage('Build, push, deploy') {
       steps {
         withCredentials([
-          usernamePassword(credentialsId: 'dockerhub', usernameVariable: 'DH_USER', passwordVariable: 'DH_PASS'),
+          usernamePassword(credentialsId: 'dockerhub-creds', usernameVariable: 'DH_USER', passwordVariable: 'DH_PASS'),
           file(credentialsId: 'kubeconfig', variable: 'KUBECONFIG')
         ]) {
           sh '''
