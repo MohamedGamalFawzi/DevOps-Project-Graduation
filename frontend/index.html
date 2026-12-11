@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Release checklist</title>
+<style>
+:root{--bg:#eef3f1;--ink:#12332e;--line:#b9ccc6;--go:#0f7a63}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Trebuchet MS",sans-serif}
+main{max-width:34rem;margin:3rem auto;padding:0 1rem}
+form,li{display:flex;gap:.5rem;align-items:center}
+input{flex:1;padding:.6rem;border:1px solid var(--line);font:inherit}
+button{padding:.55rem .9rem;border:0;background:var(--go);color:#fff;font:inherit;cursor:pointer}
+ul{padding:0}li{border-bottom:1px solid var(--line);padding:.6rem 0}
+li span{flex:1;cursor:pointer;overflow-wrap:anywhere}li.done span{text-decoration:line-through;opacity:.55}
+footer{font-size:.85rem}
+</style></head><body><main>
+<h1>Release checklist</h1>
+<form id="f"><input id="t" maxlength="200" placeholder="What has to ship?" required><button>Add task</button></form>
+<ul id="list"></ul><footer id="info"></footer>
+</main><script>
+const api = async (path, method = 'GET', body) => {
+  const r = await fetch('/api' + path, { method, headers: { 'Content-Type': 'application/json' }, body: body && JSON.stringify(body) });
+  if (!r.ok) throw new Error(r.status);
+  return r.status === 204 ? null : r.json();
+};
+async function load() {
+  try {
+    const [tasks, info] = await Promise.all([api('/tasks'), api('/info')]);
+    list.replaceChildren(...tasks.map((x) => {
+      const li = document.createElement('li'), s = document.createElement('span'), b = document.createElement('button');
+      li.className = x.done ? 'done' : '';
+      s.textContent = x.title; b.textContent = 'Delete';
+      s.onclick = () => api('/tasks/' + x.id, 'PATCH').then(load);
+      b.onclick = () => api('/tasks/' + x.id, 'DELETE').then(load);
+      li.append(s, b); return li;
+    }));
+    document.getElementById('info').textContent = `Served by pod ${info.pod} (${info.env})`;
+  } catch (e) { document.getElementById('info').textContent = 'API is unreachable. Check the backend logs.'; }
+}
+f.onsubmit = async (e) => { e.preventDefault(); await api('/tasks', 'POST', { title: t.value }); t.value = ''; load(); };
+load();
+</script></body></html>

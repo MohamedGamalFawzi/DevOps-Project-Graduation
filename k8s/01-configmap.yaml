@@ -1,0 +1,8 @@
+apiVersion: v1
+kind: ConfigMap
+metadata: { name: app-config, namespace: devops }
+data:
+  PGHOST: postgres
+  PGUSER: app
+  PGDATABASE: tasks
+  APP_ENV: kubernetes

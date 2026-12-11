@@ -1,0 +1,15 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment: { POSTGRES_USER: app, POSTGRES_PASSWORD: localpass, POSTGRES_DB: tasks }
+    volumes: [pgdata:/var/lib/postgresql/data]
+  backend:
+    build: ./backend
+    environment: { PGHOST: postgres, PGUSER: app, PGPASSWORD: localpass, PGDATABASE: tasks, APP_ENV: compose }
+    depends_on: [postgres]
+  frontend:
+    build: ./frontend
+    ports: ["3000:80"]
+    depends_on: [backend]
+volumes:
+  pgdata:
