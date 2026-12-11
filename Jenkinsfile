@@ -1,7 +1,7 @@
 pipeline {
   agent any
   options { disableConcurrentBuilds() }
-  environment { TAG = "v1.0${env.BUILD_NUMBER}" }
+  environment { TAG = "v1.0.${env.BUILD_NUMBER}" }
   stages {
     stage('Test') {
       steps { sh 'docker build --target test backend' }
